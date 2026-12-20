@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>AliFac — PTC Rewards</title>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script>
+  <style>
+    :root{--bg:#0b1220;--panel:#131e30;--panel2:#18263b;--line:#263750;--text:#eef4ff;--muted:#91a2bc;--cyan:#59d5d0;--blue:#6c8cff;--red:#ff7777;--green:#69d7a2}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#1c3150 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+    button,input,select{font:inherit}button{border:0;border-radius:11px;padding:12px 17px;background:linear-gradient(120deg,var(--cyan),#79a8ff);color:#081321;font-weight:800;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}
+    input,select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line);background:#0d1727;color:var(--text);margin:6px 0 12px}
+    .wrap{max-width:1180px;margin:auto;padding:22px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.brand{font-size:25px;font-weight:900;letter-spacing:-1px}.brand span{color:var(--cyan)}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+    .ad{border:1px dashed #536782;border-radius:12px;padding:13px;text-align:center;color:#8da0ba;background:#0d1727;min-height:72px;display:grid;place-items:center;font-size:12px}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px}.main{min-width:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}
+    .card{background:linear-gradient(145deg,var(--panel),#101a2a);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 12px 35px #0002}.stat{font-size:25px;font-weight:900;margin-top:5px}.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+    .section{margin:16px 0}.section h2{font-size:18px;margin:0 0 12px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.stack{display:grid;gap:10px}.hidden{display:none!important}.pill{display:inline-block;padding:4px 9px;border-radius:99px;background:#20354b;color:var(--cyan);font-size:12px}
+    .auth{max-width:470px;margin:7vh auto}.notice{padding:12px;border-radius:10px;background:#1a2c43;color:#c5d5e9;font-size:13px}.error{color:var(--red)}.success{color:var(--green)}.timer{font-size:34px;font-weight:900;text-align:center;margin:15px}
+    .history{width:100%;border-collapse:collapse;font-size:13px}.history td,.history th{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left;overflow-wrap:anywhere}
+    .footer{margin:25px 0;color:var(--muted);text-align:center;font-size:12px}.rail{display:grid;gap:12px;align-content:start}.inline{display:flex;gap:8px}.inline>*{flex:1}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.rail{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){.wrap{padding:13px}.grid{grid-template-columns:1fr 1fr}.card{padding:14px}.rail{grid-template-columns:1fr}.top{align-items:flex-start}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">Ali<span>Fac</span> <span class="pill">PTC rewards</span></div>
+    <div id="topUser" class="muted small"></div>
+  </header>
+  <div class="ad">Advertisement · Header placement</div>
+
+  <section id="authView" class="auth card">
+    <h1>Welcome to AliFac</h1>
+    <p class="muted">Sign in with your email to access your PTC dashboard.</p>
+    <div id="authMessage" class="small"></div>
+    <label class="small" for="email">Email address</label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+    <div id="captcha" class="section"></div>
+    <button id="sendCode" style="width:100%">Send sign-in code</button>
+    <div id="codeArea" class="hidden section">
+      <label class="small" for="code">Email verification code</label>
+      <input id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code">
+      <button id="verifyCode" style="width:100%">Verify and sign in</button>
+    </div>
+    <p class="small">No demo accounts. Email delivery and Cloudflare verification must be configured by the site operator.</p>
+    <div class="ad">Advertisement · Authentication placement</div>
+  </section>
+
+  <section id="appView" class="hidden">
+    <div class="row section"><div><h1 style="margin:0">Dashboard</h1><div class="muted small">Your PTC activity and balance</div></div><button id="logout" class="secondary">Sign out</button></div>
+    <div class="layout">
+      <main class="main">
+        <div class="grid">
+          <div class="card"><div class="label">Available points</div><div id="points" class="stat">0</div><div id="usd" class="small">$0.00 USD</div></div>
+          <div class="card"><div class="label">Hourly clicks left</div><div id="hourLeft" class="stat">—</div><div class="small">Limit: 30 per hour</div></div>
+          <div class="card"><div class="label">Daily clicks left</div><div id="dayLeft" class="stat">—</div><div class="small">Limit: 150 per day</div></div>
+        </div>
+        <div class="ad section">Advertisement · Dashboard grid placement</div>
+
+        <div class="card section">
+          <div class="row"><div><h2>PTC Center</h2><p class="muted small">One random source is selected for each visit.</p></div><span class="pill">10 points / claim</span></div>
+          <div id="source" class="notice">No active visit.</div>
+          <div id="ptcTimer" class="timer">00:30</div><div id="cooldownStatus" class="small" style="text-align:center;margin-bottom:12px">Cooldown: ready</div>
+          <div class="row"><button id="launch">Launch PTC visit</button><button id="claim" disabled>Claim 10 points</button></div>
+          <p id="ptcMessage" class="small"></p>
+          <div class="ad section">Advertisement · PTC viewer placement</div>
+          <p class="small">A timed visit does not prove that an external advertisement was viewed or interacted with. This prototype only validates the server-side timer and limits.</p>
+        </div>
+
+        <div class="card section">
+          <div class="row"><div><h2>Daily bonus</h2><p class="muted small">Unlock at 10,000 points · +500 points once per UTC day.</p></div><span id="bonusState" class="pill">Locked</span></div>
+          <button id="bonus" disabled>Claim daily bonus</button>
+        </div>
+
+        <div class="card section">
+          <h2>Manual USDT withdrawal</h2>
+          <p class="muted small">Minimum 10,000 points ($0.01 at the configured conversion). Requests are reviewed manually.</p>
+          <label class="small" for="withdrawPoints">Points to withdraw</label><input id="withdrawPoints" type="number" min="10000" step="10000" value="10000">
+          <label class="small" for="network">Network</label>
+          <select id="network"><option value="TRC20">TRC20</option><option value="BEP20">BEP20</option><option value="Polygon">Polygon</option></select>
+          <label class="small" for="wallet">USDT wallet address</label><input id="wallet" placeholder="Enter your wallet address" maxlength="120">
+          <button id="withdraw">Submit withdrawal request</button>
+          <p id="withdrawMessage" class="small"></p>
+        </div>
+
+        <div class="card section">
+          <h2>Withdrawal history</h2>
+          <div style="overflow:auto"><table class="history"><thead><tr><th>ID</th><th>Points</th><th>Network</th><th>Status</th></tr></thead><tbody id="withdrawRows"><tr><td colspan="4" class="muted">No requests yet.</td></tr></tbody></table></div>
+        </div>
+      </main>
+      <aside class="rail">
+        <div class="ad">Advertisement · Sidebar placement</div>
+        <div class="card"><h2>Account limits</h2><p class="small">Per-click cooldown: 60 seconds<br>Hourly: 30 claims<br>Daily: 150 claims<br>Session window: 80 claims / 12h<br>IP: 60 claims / hour</p><div class="label">Session claims remaining</div><div id="sessionLeft" class="stat">—</div><div class="label">IP claims remaining</div><div id="ipLeft" class="stat">—</div></div>
+        <div class="ad">Advertisement · Desktop rail placement</div>
+        <div class="card"><h2>Conversion</h2><div class="stat">1M : $1</div><p class="small">10,000 points = $0.01 USD<br>10 points = $0.00001 USD</p></div>
+      </aside>
+    </div>
+  </section>
+  <div class="ad section">Advertisement · Footer placement</div>
+  <footer class="footer">AliFac · PTC-only rewards · Use only where legally permitted. USDT transfers involve network and custody risks.</footer>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let csrfToken = "";
+let turnstileToken = "";
+let activeNonce = null;
+let visitInterval = null;
+let remaining = 30;\nlet cooldownLeft = 0;\nlet cooldownInterval = null;
+let config = {};
+async function api(url, options={}) {
+  const headers = { "content-type":"application/json", ...(options.headers||{}) };
+  if (csrfToken && options.method && options.method !== "GET") headers["x-csrf-token"] = csrfToken;
+  const response = await fetch(url, { credentials:"same-origin", ...options, headers });
+  const data = await response.json().catch(()=>({error:"Unexpected server response."}));
+  if (!response.ok) throw new Error(data.error || "Request failed.");
+  if (data.csrfToken) csrfToken = data.csrfToken;
+  return data;
+}
+function message(id, text, kind="") { $(id).textContent=text; $(id).className=kind; }
+async function init() {
+  try {
+    config = await api("/api/config");
+    csrfToken = config.csrfToken;
+    if (config.siteKey && window.turnstile) {
+      window.turnstile.render("#captcha", { sitekey:config.siteKey, callback:t=>turnstileToken=t, "expired-callback":()=>turnstileToken="" });
+    } else {
+      $("captcha").textContent = "Captcha is loading. Refresh if it does not appear.";
+    }
+    const me = await api("/api/me");
+    csrfToken = me.csrfToken;
+    showApp(me);
+  } catch (e) {
+    $("authView").classList.remove("hidden");
+  }
+}
+function showApp(data) {
+  $("authView").classList.add("hidden"); $("appView").classList.remove("hidden");
+  $("topUser").textContent = data.user.email;
+  renderMe(data);
+  loadWithdrawals();
+}
+function renderMe(data) {
+  const u=data.user,s=data.stats||{};
+  $("points").textContent=Number(u.points).toLocaleString();
+  $("usd").textContent="$"+(u.points/1000000).toFixed(5)+" USD";
+  $("hourLeft").textContent=s.hourlyRemaining ?? "—";
+  $("dayLeft").textContent=s.dailyRemaining ?? "—";
+  $("sessionLeft").textContent=s.sessionRemaining ?? "—";
+  $("ipLeft").textContent=s.ipHourlyRemaining ?? "—";
+  $("bonus").disabled=!data.bonusAvailable;
+  $("bonusState").textContent=data.bonusAvailable?"Available":(u.points<10000?"Locked":"Claimed today");
+  cooldownLeft = Number(s.cooldownSeconds || 0);
+  clearInterval(cooldownInterval);
+  const paintCooldown = () => {
+    $("cooldownStatus").textContent = cooldownLeft > 0 ? `Cooldown: ${cooldownLeft}s remaining` : "Cooldown: ready";
+    if (!$("launch").dataset.visitActive) $("launch").disabled = cooldownLeft > 0;
+  };
+  paintCooldown();
+  if (cooldownLeft > 0) cooldownInterval = setInterval(() => {
+    cooldownLeft = Math.max(0, cooldownLeft - 1); paintCooldown();
+    if (cooldownLeft === 0) clearInterval(cooldownInterval);
+  }, 1000);
+}
+$("sendCode").onclick=async()=>{
+  message("authMessage","Sending verification code…");
+  try {
+    await api("/api/auth/request-code",{method:"POST",body:JSON.stringify({email:$("email").value,turnstileToken})});
+    $("codeArea").classList.remove("hidden"); message("authMessage","Check your email for the 6-digit code.","success");
+  } catch(e){message("authMessage",e.message,"error");}
+};
+$("verifyCode").onclick=async()=>{
+  try{
+    const d=await api("/api/auth/verify-code",{method:"POST",body:JSON.stringify({email:$("email").value,code:$("code").value})});
+    csrfToken=d.csrfToken; showApp({user:d.user,stats:{},bonusAvailable:false});
+  }catch(e){message("authMessage",e.message,"error");}
+};
+$("logout").onclick=async()=>{try{await api("/api/auth/logout",{method:"POST",body:"{}"});}catch{}location.reload();};
+$("launch").onclick=async()=>{
+  try{
+    const d=await api("/api/ptc/launch");
+    activeNonce=d.nonce;
+    $("launch").dataset.visitActive = "1";
+    $("source").textContent="Selected source: "+d.source;
+    $("ptcMessage").textContent="A new tab will open. Return here after the 30-second visit timer.";
+    window.open(d.url,"_blank","noopener,noreferrer");
+    remaining=d.minimumSeconds; $("ptcTimer").textContent="00:"+String(remaining).padStart(2,"0");
+    $("launch").disabled=true; $("claim").disabled=true;
+    clearInterval(visitInterval);
+    visitInterval=setInterval(()=>{remaining--; $("ptcTimer").textContent="00:"+String(Math.max(0,remaining)).padStart(2,"0"); if(remaining<=0){clearInterval(visitInterval);$("claim").disabled=false;$("ptcMessage").textContent="Timer complete. You may submit your claim."; $("launch").dataset.visitActive=""; $("launch").disabled=false;}},1000);
+  }catch(e){message("ptcMessage",e.message,"error");}
+};
+$("claim").onclick=async()=>{
+  try{
+    const d=await api("/api/ptc/claim",{method:"POST",body:JSON.stringify({nonce:activeNonce})});
+    message("ptcMessage",d.message,"success"); activeNonce=null; $("claim").disabled=true; $("launch").dataset.visitActive="";
+    const me=await api("/api/me");renderMe(me);
+  }catch(e){message("ptcMessage",e.message,"error");}
+};
+$("bonus").onclick=async()=>{
+  try{const d=await api("/api/bonus/claim",{method:"POST",body:"{}"});message("bonusState",d.message,"success");const me=await api("/api/me");renderMe(me);}
+  catch(e){message("bonusState",e.message,"error");}
+};
+$("withdraw").onclick=async()=>{
+  try{
+    const d=await api("/api/withdrawals",{method:"POST",body:JSON.stringify({points:Number($("withdrawPoints").value),address:$("wallet").value,network:$("network").value})});
+    message("withdrawMessage",d.message,"success");$("wallet").value="";const me=await api("/api/me");renderMe(me);loadWithdrawals();
+  }catch(e){message("withdrawMessage",e.message,"error");}
+};
+async function loadWithdrawals(){
+  try{
+    const d=await api("/api/withdrawals");
+    $("withdrawRows").innerHTML="";
+    if(!d.withdrawals.length){$("withdrawRows").innerHTML='<tr><td colspan="4" class="muted">No requests yet.</td></tr>';return;}
+    for(const w of d.withdrawals){
+      const tr=document.createElement("tr");
+      [w.id,Number(w.points).toLocaleString(),w.network,w.status].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});
+      $("withdrawRows").appendChild(tr);
+    }
+  }catch{}
+}
+init();
+</script>
+</body>
+</html>
